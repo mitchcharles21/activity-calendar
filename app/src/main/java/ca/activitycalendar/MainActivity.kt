@@ -15,6 +15,8 @@ import java.net.URL
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.JavascriptInterface
+import android.widget.FrameLayout
+import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -148,14 +150,21 @@ class MainActivity : ComponentActivity() {
             }
         }
         web.addJavascriptInterface(Bridge(), "Android")
-        setContentView(web)
+        // The page sits inside a container. The container takes the padding for the
+        // status bar, navigation bar and on-screen keyboard, so the page always
+        // stays in view. (A WebView ignores padding set on itself on some phones.)
+        val root = FrameLayout(this)
+        root.setBackgroundColor(Color.parseColor("#1F2328"))
+        root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root)
 
         // Keep the page clear of the status bar and navigation bar.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            web.setOnApplyWindowInsetsListener { v, insets ->
-                val bars = insets.getInsets(WindowInsets.Type.systemBars())
-                v.setPadding(0, bars.top, 0, bars.bottom)
-                insets
+            root.setOnApplyWindowInsetsListener { v, insets ->
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val ime = insets.getInsets(WindowInsets.Type.ime())
+                v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+                WindowInsets.CONSUMED
             }
             window.insetsController?.setSystemBarsAppearance(
                 0,

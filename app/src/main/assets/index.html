@@ -133,7 +133,7 @@ h3{font-size:15px;font-weight:700;margin:20px 0 8px}
 /* sheets */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .ov[hidden]{display:none}
-.sheet{background:var(--panel);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 18px 28px;animation:up .25s ease-out}
+.sheet{background:var(--panel);width:min(560px,100%);max-height:92vh;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 18px 28px;animation:up .25s ease-out}
 .sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--s6);margin:0 auto 12px}
 @keyframes up{from{transform:translateY(30px);opacity:.6}}
 @media(min-width:640px){.ov{align-items:center}.sheet{border-radius:22px}.sheet::before{display:none}}
@@ -876,6 +876,10 @@ window.onUpdateStatus=s=>{const m={downloading:'Downloading the update…',ready
   if(m){$('#updBar').hidden=false;$('#updTxt').textContent=m}};
 $('#updBtn').onclick=()=>{if(A&&upd&&upd.url)A.installUpdate(upd.url)};
 $('#chkUpd').onclick=()=>{if(!A)return;manual=true;$('#verMsg').textContent='Checking…';A.checkUpdate()};
+
+/* keep the box being typed in visible above the on-screen keyboard */
+document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('input,textarea,select')||!el.closest('.sheet'))return;
+  [120,400].forEach(ms=>setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'auto'})}catch(_){}} ,ms))});
 
 load();render();
 if(A&&typeof A.setHideNavBar==='function'){$('#navRow').hidden=false;$('#navHide').checked=S.navHide!==false;A.setHideNavBar(S.navHide!==false);
